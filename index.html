@@ -192,26 +192,6 @@
               </div>
           </div>
 
-          <div id="s_boxAccountStatus" class="hidden bg-white rounded-xl shadow p-6 border border-amber-100 mb-8">
-              <div class="text-gray-700 font-bold mb-4 text-sm"><i class="fas fa-user-lock text-amber-500"></i> สถานะการเข้าใช้งานระบบ (Username)</div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center items-center">
-                  <div class="p-2">
-                      <div class="text-xs text-gray-500">บุคลากรทั้งหมด</div>
-                      <div class="text-2xl font-bold text-gray-700" id="s_statAcctTotal">0</div>
-                  </div>
-                  <div class="p-2">
-                      <div class="text-xs text-gray-500">เข้าระบบแล้ว (มี Username)</div>
-                      <div class="text-2xl font-bold text-green-600" id="s_statAcctRegistered">0</div>
-                  </div>
-                  <div class="p-2 bg-amber-50 rounded-lg">
-                      <div class="text-xs text-amber-700 font-bold">ยังไม่เข้าระบบ (ไม่มี Username)</div>
-                      <div class="text-3xl font-bold text-amber-600" id="s_statAcctUnregistered">0</div>
-                      <div class="text-xs text-gray-400 mt-1" id="s_statAcctUnregisteredPct">0%</div>
-                  </div>
-              </div>
-              <p class="text-xs text-gray-400 mt-4"><i class="fas fa-info-circle"></i> นับจากบุคลากรที่ยังไม่ได้ลงทะเบียนบัญชีผู้ใช้งานส่วนบุคคล (สมัครด้วยรหัสโรงพยาบาล + ชื่อ-นามสกุล) ในแท็บ "ข้อมูลส่วนบุคคล"</p>
-          </div>
-
           <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
              <div class="bg-white rounded-lg shadow p-4">
                 <div class="font-bold text-gray-600 mb-2 text-center text-sm">กราฟแสดงจำนวนแยกตามระดับ (%)</div>
@@ -243,6 +223,49 @@
                     </div>
                 </div>
              </div>
+          </div>
+
+          <div id="s_boxAccountStatus" class="hidden bg-white rounded-xl shadow p-6 border border-amber-100 mb-8">
+              <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                 <div class="text-gray-700 font-bold text-sm"><i class="fas fa-user-lock text-amber-500"></i> สถานะการเข้าใช้งานระบบ (Username)</div>
+                 <select id="acctRegionFilter" onchange="renderAccountStatusBox()" class="border-gray-300 border rounded-md p-1.5 text-xs shadow-sm">
+                    <option value="all">แสดงข้อมูลทั่วประเทศ</option>
+                    <script>for(let i=1;i<=12;i++) document.write(`<option value="${i}">เขตสุขภาพที่ ${i}</option>`);</script>
+                 </select>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center items-center">
+                  <div class="p-2">
+                      <div class="text-xs text-gray-500">บุคลากรทั้งหมด</div>
+                      <div class="text-2xl font-bold text-gray-700" id="s_statAcctTotal">0</div>
+                  </div>
+                  <div class="p-2">
+                      <div class="text-xs text-gray-500">เข้าระบบแล้ว (มี Username)</div>
+                      <div class="text-2xl font-bold text-green-600" id="s_statAcctRegistered">0</div>
+                  </div>
+                  <div class="p-2 bg-amber-50 rounded-lg">
+                      <div class="text-xs text-amber-700 font-bold">ยังไม่เข้าระบบ (ไม่มี Username)</div>
+                      <div class="text-3xl font-bold text-amber-600" id="s_statAcctUnregistered">0</div>
+                      <div class="text-xs text-gray-400 mt-1" id="s_statAcctUnregisteredPct">0%</div>
+                  </div>
+              </div>
+              <p class="text-xs text-gray-400 mt-4 mb-3"><i class="fas fa-info-circle"></i> นับจากบุคลากรที่ยังไม่ได้ลงทะเบียนบัญชีผู้ใช้งานส่วนบุคคล (สมัครด้วยรหัสโรงพยาบาล + ชื่อ-นามสกุล) ในแท็บ "ข้อมูลส่วนบุคคล"</p>
+
+              <div class="border-t pt-3">
+                 <div class="text-xs font-bold text-gray-600 mb-2">รายชื่อผู้ที่ยังไม่มี Username (<span id="s_acctListCount">0</span> คน)</div>
+                 <div class="overflow-y-auto border rounded-lg" style="max-height:340px;">
+                    <table class="min-w-full text-xs">
+                       <thead class="bg-gray-50 sticky top-0">
+                          <tr>
+                             <th class="p-2 text-left font-bold text-gray-600">ชื่อ-นามสกุล</th>
+                             <th class="p-2 text-left font-bold text-gray-600">ตำแหน่ง</th>
+                             <th class="p-2 text-left font-bold text-gray-600">โรงพยาบาล</th>
+                             <th class="p-2 text-center font-bold text-gray-600">เขต</th>
+                          </tr>
+                       </thead>
+                       <tbody id="s_acctListBody" class="divide-y divide-gray-100"></tbody>
+                    </table>
+                 </div>
+              </div>
           </div>
        </div>
     </div>
@@ -1674,15 +1697,50 @@
        renderStatsMiniTable('s_miniTableCouncil', 25, {'เป็น': 'text-blue-600', 'ไม่เป็น': 'text-gray-500', 'หมดอายุ': 'text-orange-500'}, pData);
 
        if (myAccess.isAdmin) {
-          // r[32] = HAS_ACCOUNT (boolean ที่เซิร์ฟเวอร์คำนวณให้ ไม่ใช่ PersonUID จริง)
-          const unregistered = pData.filter(r => !r[32]).length;
-          const registered = total - unregistered;
           document.getElementById('s_boxAccountStatus').classList.remove('hidden');
-          document.getElementById('s_statAcctTotal').innerText = fmtNum(total);
-          document.getElementById('s_statAcctRegistered').innerText = fmtNum(registered);
-          document.getElementById('s_statAcctUnregistered').innerText = fmtNum(unregistered);
-          document.getElementById('s_statAcctUnregisteredPct').innerText = '(' + statsCalcPct(unregistered, total) + ')';
+          renderAccountStatusBox();
        }
+    }
+
+    /**
+     * การ์ด "สถานะการเข้าใช้งานระบบ (Username)" — มีตัวกรองเขตสุขภาพของตัวเอง แยกจากตัวกรองหลักด้านบนของแท็บ
+     * r[32] = HAS_ACCOUNT (boolean ที่เซิร์ฟเวอร์คำนวณให้ ไม่ใช่ PersonUID จริง)
+     */
+    function renderAccountStatusBox() {
+       if (!myAccess.isAdmin) return;
+       let aData = statsRawData.personnel || [];
+       const region = document.getElementById('acctRegionFilter').value;
+       if (region !== 'all') {
+          aData = aData.filter(r => r[1] == region);
+       }
+
+       const total = aData.length;
+       const unregisteredRows = aData.filter(r => !r[32]);
+       const unregistered = unregisteredRows.length;
+       const registered = total - unregistered;
+
+       document.getElementById('s_statAcctTotal').innerText = fmtNum(total);
+       document.getElementById('s_statAcctRegistered').innerText = fmtNum(registered);
+       document.getElementById('s_statAcctUnregistered').innerText = fmtNum(unregistered);
+       document.getElementById('s_statAcctUnregisteredPct').innerText = '(' + statsCalcPct(unregistered, total) + ')';
+
+       document.getElementById('s_acctListCount').innerText = fmtNum(unregistered);
+       const tbody = document.getElementById('s_acctListBody');
+       if (unregisteredRows.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" class="text-center p-4 text-gray-400">ไม่มีรายชื่อ (ลงทะเบียนครบแล้ว)</td></tr>';
+          return;
+       }
+       // เรียงตามเขต แล้วตามโรงพยาบาล แล้วตามชื่อ เพื่อให้ไล่ดูเป็นกลุ่มได้ง่าย
+       const sorted = unregisteredRows.slice().sort((a, b) => {
+          if (a[1] != b[1]) return (parseInt(a[1])||0) - (parseInt(b[1])||0);
+          if (a[4] !== b[4]) return String(a[4]).localeCompare(String(b[4]));
+          return String(a[9]+a[10]).localeCompare(String(b[9]+b[10]));
+       });
+       tbody.innerHTML = sorted.map(r => {
+          const fullName = `${r[8]||''}${r[9]||''} ${r[10]||''}`;
+          const hospLabel = `[${r[2]||''}] ${r[4]||''}`;
+          return `<tr><td class="p-2">${escapeHtml(fullName)}</td><td class="p-2 text-gray-600">${escapeHtml(r[15]||'-')}</td><td class="p-2 text-gray-600">${escapeHtml(hospLabel)}</td><td class="p-2 text-center text-gray-500">${escapeHtml(r[1]||'-')}</td></tr>`;
+       }).join('');
     }
 
     function renderStatsHospitalChart(hData) {
